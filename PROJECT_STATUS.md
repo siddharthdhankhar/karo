@@ -1,6 +1,6 @@
 # KARO — project status
 
-Last verified: 30 December 2026
+Last verified: 1 January 2027 (deployment record added; application code unchanged since 30 December 2026)
 
 **State: V1 is complete, security-hardened, deployment-readiness checked, and frozen.** No further feature development is planned for V1.
 
@@ -85,9 +85,19 @@ The end-to-end suite starts its own production server on port 3100 with a throwa
 - No account deletion endpoint/UI in Settings.
 - SQLite is single-node and auth rate limiting is in-process: run one app instance per database file.
 - Restore is a documented manual, offline procedure (no automated restore command).
-- Google sign-in, Resend email and OpenAI extraction are optional integrations and are unconfigured/untested here.
-- The Docker image has not been built in this environment (no Docker CLI).
-- No git repository is initialized in the working copy.
+- Google sign-in, Resend email and OpenAI extraction are optional integrations and are unconfigured/untested here; in the current deployment they are left unconfigured (no password-reset email delivery).
+- The Docker image is built locally as `karo:1.0.0` (see Current deployment); it is not published to any registry.
+- Git repository initialized in `C:\Users\dhank\karo` (branch `main`); deployment configuration and data live outside the repository.
+
+## Current deployment (1 January 2027)
+
+- **Public URL:** `https://karo.tailcccbf3.ts.net` — Tailscale Funnel (TLS 1.3, Let's Encrypt cert) proxying to `http://127.0.0.1:3000`. No HTTP port 80 listener.
+- **Container:** `karo` from local image `karo:1.0.0`, `restart unless-stopped`, healthy; port bound to `127.0.0.1:3000` only; volume `C:\Users\dhank\karo-deploy\data:/app/data`.
+- **Production config:** `C:\Users\dhank\karo-deploy\karo.env` (outside git): `KARO_APP_URL=https://karo.tailcccbf3.ts.net`, `KARO_COOKIE_SECURE=true`, `KARO_TRUST_PROXY=true`, `KARO_ENABLE_DEMO=false`, `KARO_SHOW_RESET_LINK=false`, generated 64-hex `KARO_CRON_SECRET`.
+- **Verified on the public URL:** `/api/health` 200, `/login` and `/register` 200, `POST /api/auth/demo` 404, `POST /api/cron/reminders` 401 without bearer token (also 401 with `?secret=`) and 200 with `Authorization: Bearer`. One real account was created through `/register`; `npm run seed` was not run.
+- **Headers:** `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` present. HSTS and CSP are not set (Tailscale Funnel does not add HSTS; app code frozen).
+- **Not set up (deliberately skipped):** automated backups/off-host copies and restore drill, scheduled reminders cron job (endpoint verified but no Task Scheduler job), optional integrations (Google OAuth, Resend, OpenAI).
+- **Operational dependencies:** Docker Desktop + Tailscale must be running on this PC for the public URL to work; the PC must stay powered on and online. The deployment config/data directories are not in git.
 
 ## Useful files
 

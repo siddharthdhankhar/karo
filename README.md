@@ -178,6 +178,16 @@ For Docker, perform steps 2-4 through a temporary container or bind mount while 
 
 Backups are only as good as their off-host copies - ship them somewhere separate from the server. Uploaded files and the database must be restored together, because document rows point at stored file keys.
 
+### Current deployment (1 January 2027)
+
+KARO is running on the Windows host at `https://karo.tailcccbf3.ts.net` via Tailscale Funnel → `127.0.0.1:3000`.
+
+- Image: `karo:1.0.0` built locally with the Dockerfile above; container `karo`, `restart unless-stopped`, healthy, volume `C:\Users\dhank\karo-deploy\data:/app/data`.
+- Config: `C:\Users\dhank\karo-deploy\karo.env` (outside the repository; contains the generated `KARO_CRON_SECRET`). Values: `KARO_APP_URL=https://karo.tailcccbf3.ts.net`, `KARO_COOKIE_SECURE=true`, `KARO_TRUST_PROXY=true`, `KARO_ENABLE_DEMO=false`, `KARO_SHOW_RESET_LINK=false`.
+- Public checks: `/api/health` 200, `/login` and `/register` 200, `POST /api/auth/demo` 404, `POST /api/cron/reminders` requires `Authorization: Bearer` (401 otherwise).
+- Not configured: automated/off-host backups, scheduled reminders cron, Google OAuth, Resend email, OpenAI extraction. HSTS/CSP are not set (Tailscale Funnel does not add HSTS).
+- Docker Desktop and Tailscale must be running on the host for the deployment to stay reachable.
+
 ## Known limitations
 
 - Web-only; no native apps or push notifications when no tab is open (configure the cron endpoint plus an email provider if you need out-of-tab reach; email delivery for reminders themselves is not implemented in V1).
