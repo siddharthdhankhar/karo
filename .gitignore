@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+data
+*.log
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+coverage
+next-env.d.ts
+tsconfig.tsbuildinfo
